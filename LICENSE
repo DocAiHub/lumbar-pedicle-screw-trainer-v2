@@ -1,0 +1,24 @@
+Copyright (c) 2026 DocAiHub
+
+This license applies only to DocAiHub's original contributions:
+the bilingual UI layer, Chinese/English translations and bilingual documentation.
+It grants no rights in upstream code or third-party materials.
+
+Permission is granted to use, copy, modify and redistribute these contributions
+for non-commercial purposes only. Copies and derivatives of the contributions
+must retain this notice and credit DocAiHub with a link to:
+https://github.com/DocAiHub/lumbar-pedicle-screw-trainer-v2
+Modified versions of the contributions must indicate that changes were made.
+
+Commercial use of the contributions requires prior written permission from DocAiHub.
+Commercial use means use primarily intended for or directed toward commercial
+advantage or monetary compensation.
+
+Third-party materials remain subject to their own licenses, including CC BY-SA 4.0,
+MIT and SIL OFL 1.1 where applicable. This notice does not restrict or override them.
+Redistribution rights for the upstream @zaid / Trajectory Lab code remain
+unconfirmed. See README.md for attribution and licensing details.
+
+THE CONTRIBUTIONS ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.
+TO THE EXTENT PERMITTED BY LAW, THE COPYRIGHT HOLDER IS NOT LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY ARISING FROM THEIR USE.
