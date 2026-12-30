@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a1015">
+  <meta name="description" content="基于同一例 CT 的 L1–L5 腰椎椎弓根螺钉模拟训练。仅用于教学，不可用于临床。">
+  <title>轨迹实验室 · 腰椎椎弓根螺钉训练器</title>
+  <link rel="icon" href="data:,">
+  <style>/* STYLES */</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <h1 id="brandTitle">轨迹<span>实验室</span></h1>
+      <p id="brandSub">腰椎椎弓根螺钉训练器 · L1–L5</p>
+    </div>
+    <div class="bar">
+      <div class="seg small lang-seg" role="group" aria-label="语言切换 / Language">
+        <button type="button" data-lang="zh" aria-pressed="true" aria-label="切换到简体中文">中文</button>
+        <button type="button" data-lang="en" aria-pressed="false" aria-label="Switch to English">English</button>
+      </div>
+    </div>
+  </header>
+  <nav class="controls" aria-label="训练设置">
+    <div class="ctl-group ctl-mode">
+      <span class="ctl-label" id="lblMode">模式</span>
+      <div class="seg big" role="group" aria-labelledby="lblMode">
+        <button type="button" data-mode="or" aria-pressed="false"><b>手术室练习</b><small>徒手置钉 · 检查后显示结果</small></button>
+        <button type="button" data-mode="plan" aria-pressed="true"><b>模拟规划</b><small>实时反馈 · 显示 CT 切面</small></button>
+      </div>
+    </div>
+    <div class="ctl-group ctl-level">
+      <span class="ctl-label" id="lblLevel">节段</span>
+      <div class="seg big" role="group" aria-labelledby="lblLevel" id="levelSeg"></div>
+    </div>
+    <div class="ctl-group ctl-side">
+      <span class="ctl-label" id="lblSide">侧别</span>
+      <div class="seg big" role="group" aria-labelledby="lblSide">
+        <button type="button" data-side="-1" aria-pressed="false" aria-label="左侧"><span class="lg">左侧</span><span class="sm">左</span></button>
+        <button type="button" data-side="1" aria-pressed="true" aria-label="右侧"><span class="lg">右侧</span><span class="sm">右</span></button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="grid">
+    <section class="stage" aria-label="操作区">
+      <div class="viewport" id="viewport">
+        <div class="vp-top">
+          <div class="seg small" role="group" aria-label="视角">
+            <button type="button" data-view="or" aria-pressed="true" aria-label="手术视角"><span class="lg">手术视角</span><span class="sm">手术</span></button>
+            <button type="button" data-view="free" aria-pressed="false" aria-label="自由 3D"><span class="lg">自由 3D</span><span class="sm">3D</span></button>
+          </div>
+          <div class="toggles">
+            <button type="button" class="tog" id="tXray" aria-pressed="false" aria-label="骨骼透视"><span class="lg">骨骼透视</span><span class="sm">透视</span></button>
+            <button type="button" class="tog" id="tNerve" aria-pressed="true" aria-label="神经结构"><span class="lg">神经结构</span><span class="sm">神经</span></button>
+            <button type="button" class="tog" id="tIdeal" aria-pressed="false" aria-label="示范螺钉"><span class="lg">示范螺钉</span><span class="sm">示范</span></button>
+          </div>
+        </div>
+        <div class="vp-canvas" id="vpCanvas">
+          <canvas id="gl" aria-label="腰椎三维模型。点击骨面设置进钉点，拖动手柄调整置钉方向。"></canvas>
+          <div class="loading" id="loading">正在加载 CT 解剖数据…</div>
+          <div class="orient" id="orient"><span class="o-head">← 头侧</span><span class="o-l">左</span><span class="o-r">右</span></div>
+        </div>
+        <div class="hint" id="hint" role="status"></div>
+        <div class="legend">
+          <span style="--c:var(--plan)">我的螺钉</span>
+          <span style="--c:var(--ideal)">示范</span>
+          <span style="--c:var(--dura)">硬膜囊</span>
+          <span style="--c:var(--root)">神经根</span>
+        </div>
+      </div>
+      <div class="slices">
+        <figure class="slice">
+          <figcaption><span>轴位<small>CT · 椎弓根中部 · 从下向上看</small></span><b id="axRead">—</b></figcaption>
+          <div class="slice-view">
+            <canvas id="axial" aria-label="经双侧椎弓根的轴位 CT 及螺钉投影"></canvas>
+            <div class="cover" id="axCover" hidden>手术室练习中，检查螺钉后才会显示轴位和矢状位切面。</div>
+          </div>
+        </figure>
+        <figure class="slice">
+          <figcaption><span>矢状位<small>CT · 经椎弓根 · 从左侧看</small></span><b id="sgRead">—</b></figcaption>
+          <div class="slice-view">
+            <canvas id="sagittal" aria-label="经椎弓根的矢状位 CT 及螺钉投影"></canvas>
+            <div class="cover" id="sgCover" hidden>检查螺钉后显示。</div>
+          </div>
+        </figure>
+      </div>
+    </section>
+
+    <aside class="rail">
+      <section class="card" aria-labelledby="lvTitle" id="lvCard">
+        <div class="card-head"><h2>节段</h2><span class="note" id="lvSub">本例 CT 测量值</span></div>
+        <div class="lvl-title" id="lvTitle">L4 · 右侧椎弓根</div>
+        <dl class="morph">
+          <div><dt>椎弓根宽度</dt><dd id="mW">—</dd></div>
+          <div><dt>椎弓根高度</dt><dd id="mH">—</dd></div>
+          <div><dt>示范螺钉</dt><dd id="mS">—</dd></div>
+        </dl>
+      </section>
+
+      <section class="card" aria-labelledby="planTitle" id="planCard">
+        <div class="card-head"><h2 id="planTitle">置钉方案</h2><span class="note" id="planNote"></span></div>
+        <div class="entry-row">
+          <span class="ro" id="entryRead">尚未设置进钉点</span>
+          <div class="nudge" aria-label="移动进钉点 1 mm">
+            <button type="button" data-nudge="0,1" aria-label="进钉点向头侧移动 1 mm">头侧</button>
+            <button type="button" data-nudge="0,-1" aria-label="进钉点向尾侧移动 1 mm">尾侧</button>
+            <button type="button" data-nudge="-1,0" aria-label="进钉点向内侧移动 1 mm">内侧</button>
+            <button type="button" data-nudge="1,0" aria-label="进钉点向外侧移动 1 mm">外侧</button>
+          </div>
+        </div>
+        <div id="angBlock" class="two">
+          <div class="ctl"><label for="aIn">轴位角 <output id="aOut">0°</output></label><div class="slide"><button type="button" class="step" data-for="aIn" data-dir="-1" aria-label="减小内倾角 0.5°">−</button><input id="aIn" type="range" min="-20" max="50" step="0.5" value="0"><button type="button" class="step" data-for="aIn" data-dir="1" aria-label="增大内倾角 0.5°">+</button></div></div>
+          <div class="ctl"><label for="bIn">矢状位角 <output id="bOut">0°</output></label><div class="slide"><button type="button" class="step" data-for="bIn" data-dir="-1" aria-label="向尾侧倾斜 0.5°">−</button><input id="bIn" type="range" min="-35" max="35" step="0.5" value="0"><button type="button" class="step" data-for="bIn" data-dir="1" aria-label="向头侧倾斜 0.5°">+</button></div></div>
+        </div>
+        <div class="two">
+          <div class="ctl"><label for="dIn">直径 <output id="dOut">6.5 mm</output></label><div class="slide"><button type="button" class="step" data-for="dIn" data-dir="-1" aria-label="减小螺钉直径">−</button><input id="dIn" type="range" min="4.5" max="8.5" step="0.5" value="6.5"><button type="button" class="step" data-for="dIn" data-dir="1" aria-label="增大螺钉直径">+</button></div></div>
+          <div class="ctl"><label for="lIn">长度 <output id="lOut">45 mm</output></label><div class="slide"><button type="button" class="step" data-for="lIn" data-dir="-1" aria-label="缩短螺钉">−</button><input id="lIn" type="range" min="25" max="60" step="5" value="45"><button type="button" class="step" data-for="lIn" data-dir="1" aria-label="加长螺钉">+</button></div></div>
+        </div>
+        <div class="btns">
+          <button type="button" class="btn" id="checkBtn">检查螺钉</button>
+          <button type="button" class="btn ghost" id="resetBtn">清除螺钉</button>
+        </div>
+      </section>
+
+      <div class="feedback">
+        <section class="card" aria-labelledby="resTitle" aria-live="polite" id="resCard">
+          <h2 id="resTitle">模拟结果</h2>
+          <div id="results"><p class="empty">置入螺钉后查看结果。</p></div>
+        </section>
+
+        <section class="card" aria-labelledby="attTitle" id="attCard" hidden>
+          <div class="card-head"><h2 id="attTitle">本次练习</h2><span class="note" id="attSum"></span></div>
+          <ul class="attempts" id="attempts"></ul>
+        </section>
+      </div>
+    </aside>
+  </main>
+
+  <section class="about" aria-label="使用说明">
+    <dl>
+      <div><dt>CT 来源</dt><dd>本例 CT 已去除患者身份信息，来自公开数据集 <a href="http://medicaldecathlon.com/" target="_blank" rel="noopener">Medical Segmentation Decathlon</a>。</dd></div>
+      <div><dt>使用限制</dt><dd>仅供教学与模拟练习，不可用于临床手术规划。</dd></div>
+    </dl>
+  </section>
+
+  <p class="credit">中文版改编自 <a href="https://claude.ai/artifact/5P4NvsDiwWaoUaTGWUvSpH" target="_blank" rel="noopener noreferrer">@zaid 的 Trajectory Lab</a>。CT 来自 <a href="http://medicaldecathlon.com/" target="_blank" rel="noopener noreferrer">Medical Segmentation Decathlon</a>（Task03 Liver，病例 liver_100），椎骨由 <a href="https://github.com/wasserth/TotalSegmentator" target="_blank" rel="noopener noreferrer">TotalSegmentator</a> 分割。CT 及其衍生解剖数据按 <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a> 许可共享。</p>
+</div>
+
+<div class="dock" id="dock" role="region" aria-label="置钉状态">
+  <button type="button" class="dock-status" id="dockStatus">
+    <span class="grade sm" id="dockGrade">–</span>
+    <span class="dock-txt"><b id="dockTitle">尚未置钉</b><small id="dockSub">轻触骨面设置进钉点</small></span>
+  </button>
+  <button type="button" class="btn" id="dockBtn" disabled>检查螺钉</button>
+</div>
+<noscript>请启用 JavaScript 后重新打开训练器。</noscript>
+<!-- ASSETS -->
+<!-- SCRIPTS -->
+</body>
+</html>
